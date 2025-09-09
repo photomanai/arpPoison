@@ -30,15 +30,17 @@ def findIpMac(ip):
     brodcast_pac = scapy.Ether(dst="ff:ff:ff:ff:ff:ff")
     combined_pac= brodcast_pac/arp_req_pac
 
-    retry = getUserInput()[0].retry
+    retry = 4
+    if hasattr(getUserInput()[1], "retry") and getUserInput()[0].retry is not None:
+        retry = getUserInput()[0].retry
     retryed = 0
     while retryed <= retry:
         answered = scapy.srp(combined_pac,timeout=2,retry=1,verbose=False)[0]
         if(len(answered) >= 1):
             break
         retryed+=1
-    if retryed == retry:
-        print(f"\n[INFO] There is not found {ip} in net or {ip} not active")
+    if retryed == retry or len(answered) == 0:
+        print(f"\n[INFO] There is not found {ip} in net or not active")
         sys.exit(1)
 
     (snd,rcv) = answered[0]
